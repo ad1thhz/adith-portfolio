@@ -349,10 +349,13 @@ footer a:hover { color: var(--fg); }
   .mobile-menu a { padding-block: 14px; font-family: var(--font-display); font-size: 1.5rem; border-bottom: 1px solid var(--line); }
   .row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .row:hover { padding-inline: 0; background: transparent; }
-  .exp-row { grid-template-columns: 56px minmax(0, 1fr); gap: 12px 16px; }
+  .exp-row { grid-template-columns: 56px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding-block: 20px; }
   .exp-row:hover { padding-inline: 0; background: transparent; }
-  .exp-logo { width: 56px; height: 56px; border-radius: 14px; }
-  .exp-row .btn { grid-column: 1 / -1; justify-self: start; }
+  .exp-logo { grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 56px; border-radius: 14px; font-size: 1.125rem; }
+  .exp-meta { grid-column: 2; grid-row: 1; align-self: end; }
+  .exp-role { font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+  .exp-company { grid-column: 2; grid-row: 2; align-self: start; font-size: 1rem; overflow-wrap: anywhere; }
+  .exp-row .btn { grid-column: 1 / -1; grid-row: 3; justify-self: stretch; margin-top: 14px; }
   .exp-docs { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: minmax(0, 1fr); }
@@ -715,25 +718,25 @@ footer a:hover { color: var(--fg); }
       logo: 'Images/logo.png',
       role: 'Jr. UI/UX Intern',
       company: 'Knovista Technologies Pvt. Ltd',
-      duration: '04/2026 – 07/2026',
+      duration: '04/2026 – 07/2026   Remote',
       summary: 'Designed user-friendly web and mobile interfaces using Figma, conducted user research, created user flows, wireframes, and interactive prototypes. Focused on improving usability, maintaining visual consistency, and building reusable UI components while aligning designs with user needs and business goals.',
       docs: [
         { label: 'Offer letter', img: 'Images/offerletter.png' },
         { label: 'Certificate', img: 'Images/certificate (1).png' },
         // { label: 'Letter of recommendation', img: 'Images/Experience/knovista-lor.png' }
-      ] },
+      ] }
 
-    { id: 'exp-Thiranex',
-    logo: 'Images/logo2.png',
-    role: 'UI/UX Design Intern',
-    company: 'Thiranex EduTech LLP',
-    duration: '11/2026 – Present',
-    summary: 'Worked as a UI/UX Design Intern,contributing to the design of user-friendly and visually engaging digital experiences.Gained practical experience in understanding user requirements, creating wireframes, designing high-fidelity interfaces, and developing interactive prototypes using Figma.Focused on usability, visual consistency, and creating intuitive user experiences while collaborating with the team throughout the design process.',
-    docs: [
-      { label: 'Offer letter', img: 'Images/offerletterThiranex.png' },
-      // { label: 'Certificate', img: 'Images/Experience/company2-certificate.png' },
-      // { label: 'Letter of recommendation', img: 'Images/Experience/company2-lor.png' }
-    ] }
+    // { id: 'exp-Thiranex',
+    // logo: 'Images/logo2.png',
+    // role: 'UI/UX Design Intern',
+    // company: 'Thiranex EduTech LLP',
+    // duration: '11/2026 – Present',
+    // summary: 'Worked as a UI/UX Design Intern,contributing to the design of user-friendly and visually engaging digital experiences.Gained practical experience in understanding user requirements, creating wireframes, designing high-fidelity interfaces, and developing interactive prototypes using Figma.Focused on usability, visual consistency, and creating intuitive user experiences while collaborating with the team throughout the design process.',
+    // docs: [
+    //   { label: 'Offer letter', img: 'Images/offerletterThiranex.png' },
+    //   // { label: 'Certificate', img: 'Images/Experience/company2-certificate.png' },
+    //   // { label: 'Letter of recommendation', img: 'Images/Experience/company2-lor.png' }
+    // ] }
 ];
 
   // Certificates: image path, name, issuer, credential id, credential url ('' if none).
