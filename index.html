@@ -205,6 +205,34 @@ main > section:nth-of-type(even) {
 .poster-more .poster:nth-child(4n+3) { --dur: 5.5s; --delay: -3.5s; }
 .poster-more .poster:nth-child(4n+4) { --dur: 6.5s; --delay: -5s; }
 
+
+/* ===== Motion design ===== */
+.motion-featured { display: grid; grid-template-columns: minmax(0, 360px) minmax(220px, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; justify-content: start; }
+.motion-card { min-width: 0; margin: 0; }
+.motion-featured .motion-media { width: min(100%, 360px); aspect-ratio: 4 / 5; max-height: 450px; margin-inline: auto; }
+.motion-media { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #050505; display: flex; align-items: center; justify-content: center; }
+.motion-media video { display: block; width: 100%; height: 100%; object-fit: contain; background: #050505; }
+.motion-copy { display: grid; gap: 12px; align-content: center; }
+.motion-copy h3 { font-size: clamp(1.35rem, 2.5vw, 2rem); line-height: 1.15; }
+.motion-copy p { color: var(--muted); max-width: 48ch; }
+.motion-more-btn { margin-top: 32px; }
+.motion-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3vw, 36px); }
+.motion-gallery-card { min-width: 0; display: grid; gap: 12px; align-content: start; }
+.motion-gallery-card .motion-media { width: 100%; min-height: 160px; }
+.motion-gallery-card video { width: 100%; height: auto; max-height: 68vh; object-fit: contain; }
+.motion-gallery-card .motion-copy h3 { font-size: clamp(1.05rem, 1.7vw, 1.35rem); }
+@media (max-width: 899px) {
+  .motion-featured { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .motion-featured .motion-media { width: min(100%, 320px); max-height: 400px; }
+  .motion-featured .motion-copy { max-width: 560px; margin-inline: auto; }
+  .motion-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .motion-featured .motion-media { width: min(100%, 280px); max-height: 350px; }
+  .motion-gallery { grid-template-columns: minmax(0, 1fr); }
+  .motion-gallery-card .motion-media { min-height: 0; }
+}
+
 /* ===== Services ===== */
 .rows { border-top: 1px solid var(--line); }
 .row { display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px 24px; align-items: baseline; padding-block: 28px; border-bottom: 1px solid var(--line); transition: padding .3s, background .3s; }
@@ -554,6 +582,40 @@ footer a:hover { color: var(--fg); }
     </div>
   </section>
 
+
+  <!-- Motion design -->
+  <section class="block" id="motion" aria-labelledby="motion-title">
+    <div class="sec-head">
+      <h2 id="motion-title">Motion design</h2>
+      <p class="mono">Stories in motion</p>
+    </div>
+
+    <!-- Featured video: compact 4:5 showcase, sized for desktop and mobile -->
+    <article class="motion-featured">
+      <figure class="motion-card">
+        <div class="motion-media">
+          <video controls playsinline preload="metadata"
+            aria-label="Product launch animation video"
+            title="Product launch animation">
+            <source src="Videos/intro.mp4" type="video/mp4">
+            Your browser does not support the video element.
+          </video>
+        </div>
+      </figure>
+      <div class="motion-copy">
+        <span class="mono">Featured motion</span>
+        <h3>How i become a creative designer</h3>
+      </div>
+    </article>
+
+    <div class="more-wrap">
+      <button type="button" class="btn ghost more-btn" data-open="motion">
+        <span>View more motion</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    </div>
+  </section>
+
   <!-- Services -->
   <section class="block" id="services" aria-labelledby="services-title">
     <div class="sec-head">
@@ -666,6 +728,38 @@ footer a:hover { color: var(--fg); }
   </div>
 </div>
 
+<!-- Overlay: more motion videos. Videos keep their own original aspect ratios. -->
+<div class="cs" data-case="motion" role="dialog" aria-modal="true" aria-labelledby="cs-motion-title" hidden>
+  <div class="cs-bar">
+    <span class="mono">Motion design</span>
+    <button type="button" class="btn ghost cs-close">Close <span aria-hidden="true">✕</span></button>
+  </div>
+  <div class="cs-body">
+    <div class="cs-head">
+      <h2 class="title" id="cs-motion-title">More motion work</h2>
+      <p class="mono">A collection of animations and moving visuals</p>
+    </div>
+    <div class="motion-gallery">
+      <article class="motion-gallery-card">
+        <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Social media reel video" title="Social media reel"><source src="Videos/portfolio.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
+        <div class="motion-copy"><h3>Portfolio Animation</h3></div>
+      </article>
+      <!-- <article class="motion-gallery-card">
+        <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Brand identity animation video" title="Brand identity animation"><source src="Videos/brand-animation.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
+        <div class="motion-copy"><h3>Brand identity animation</h3><p>An identity study exploring shape, typography and brand personality.</p></div>
+      </article>
+      <article class="motion-gallery-card">
+        <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Interface walkthrough video" title="Interface walkthrough"><source src="Videos/interface-walkthrough.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
+        <div class="motion-copy"><h3>Interface walkthrough</h3><p>A walkthrough highlighting key interactions and transitions.</p></div>
+      </article> -->
+    </div>
+    <div class="cs-next">
+      <span class="mono">End of motion work</span>
+      <button type="button" class="btn cs-back">Back to portfolio <span aria-hidden="true">↑</span></button>
+    </div>
+  </div>
+</div>
+
 <!-- Overlay: all certificates (filled by script) -->
 <div class="cs" data-case="certificates" role="dialog" aria-modal="true" aria-labelledby="cs-certs-title" hidden>
   <div class="cs-bar">
@@ -693,6 +787,7 @@ footer a:hover { color: var(--fg); }
   'use strict';
 
   var $ = function (s) { return document.querySelector(s); };
+
 
   /* ================= Config: edit content here ================= */
 
@@ -1118,7 +1213,7 @@ footer a:hover { color: var(--fg); }
 
     var targets = [].slice.call(document.querySelectorAll(
       '.split, .hero-info, .hero-name, .sec-head .mono, .card, .about .frame, .about-copy > *, ' +
-      '.row, .exp-row, .step, .contact > .mono, .mail-row, .socials, .cert-viewer, .like-wrap, .poster, .more-wrap'
+      '.row, .exp-row, .step, .contact > .mono, .mail-row, .socials, .cert-viewer, .like-wrap, .poster, .motion-featured, .motion-card, .more-wrap'
     ));
     targets.forEach(function (t) { if (!t.classList.contains('split')) t.classList.add('rv'); });
 
