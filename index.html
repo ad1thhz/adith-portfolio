@@ -320,10 +320,10 @@ footer a:hover { color: var(--fg); }
 .cs-slides .slide img { display: block; width: 100%; max-width: 100%; height: auto; }
 .cs-slides .slide.empty img { display: none; }
 .cs-slides .slide.empty::before {
-  content: "Slide image not found";
-  display: grid; place-items: center; text-align: center; padding: 24px;
+  content: "Slide image not found: " attr(data-src);
+  display: grid; place-items: center; text-align: center; padding: 24px; word-break: break-all;
   aspect-ratio: 14 / 9; width: 100%;
-  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.04em;
   border: 1px dashed currentColor; opacity: .6;
 }
 .cs-slides .slides-end { display: flex; justify-content: center; padding: clamp(32px, 6vw, 72px) var(--gutter); background: var(--bg); position: relative; z-index: 1; }
@@ -960,7 +960,11 @@ footer a:hover { color: var(--fg); }
       img.alt = c.title + ' case study, slide ' + (i + 1);
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.addEventListener('error', function () { fig.classList.add('empty'); });
+      fig.setAttribute('data-src', CASE_DIR + file);
+      img.addEventListener('error', function () {
+        fig.classList.add('empty');
+        console.warn('Case study slide missing (check folder/file name and capitalisation): ' + CASE_DIR + file);
+      });
       img.addEventListener('load', function () { fig.classList.remove('empty'); });
       fig.appendChild(img);
       slides.appendChild(fig);
