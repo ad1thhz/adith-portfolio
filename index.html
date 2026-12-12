@@ -291,6 +291,20 @@ main > section:nth-of-type(even) {
 .like-wrap { display: grid; gap: 12px; justify-items: start; }
 .like-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .like-btn svg { width: 18px; height: 18px; flex: none; }
+/* Like animation: heart pop + small burst */
+.like-btn { position: relative; }
+.like-btn.pop svg { animation: like-pop .6s cubic-bezier(.3,1.6,.5,1); }
+.like-btn::after {
+  content: ""; position: absolute; left: 29px; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+  border-radius: 50%; opacity: 0; pointer-events: none;
+}
+.like-btn.pop::after { animation: like-burst .6s ease-out; }
+@keyframes like-pop { 0% { transform: scale(1); } 30% { transform: scale(.6); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes like-burst {
+  0% { opacity: 1; box-shadow: 0 0 0 0 #ff4d6d, 0 0 0 0 #ffd23f, 0 0 0 0 #ff4d6d, 0 0 0 0 #ffd23f, 0 0 0 0 #ff4d6d, 0 0 0 0 #ffd23f; }
+  100% { opacity: 0; box-shadow: 0 -34px 0 -1px #ff4d6d, 29px -17px 0 -1px #ffd23f, 29px 17px 0 -1px #ff4d6d, 0 34px 0 -1px #ffd23f, -29px 17px 0 -1px #ff4d6d, -29px -17px 0 -1px #ffd23f; }
+}
+@media (prefers-reduced-motion: reduce) { .like-btn.pop svg, .like-btn.pop::after { animation: none; } }
 .like-btn[aria-pressed="true"] { cursor: default; }
 .like-btn[aria-pressed="true"]:hover { transform: none; }
 .like-count { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); letter-spacing: 0.06em; }
@@ -584,14 +598,14 @@ footer a:hover { color: var(--fg); }
 
 
   <!-- Motion design -->
-  <section class="block" id="motion" aria-labelledby="motion-title">
+  <!-- <section class="block" id="motion" aria-labelledby="motion-title">
     <div class="sec-head">
       <h2 id="motion-title">Motion design</h2>
       <p class="mono">Stories in motion</p>
-    </div>
+    </div> -->
 
     <!-- Featured video: compact 4:5 showcase, sized for desktop and mobile -->
-    <article class="motion-featured">
+    <!-- <article class="motion-featured">
       <figure class="motion-card">
         <div class="motion-media">
           <video controls playsinline preload="metadata"
@@ -614,7 +628,7 @@ footer a:hover { color: var(--fg); }
         <span aria-hidden="true">↗</span>
       </button>
     </div>
-  </section>
+  </section> -->
 
   <!-- Services -->
   <section class="block" id="services" aria-labelledby="services-title">
@@ -676,7 +690,7 @@ footer a:hover { color: var(--fg); }
     <p class="mono">Contact</p>
     <h2 id="contact-title">Have a project in mind?</h2>
     <div class="mail-row">
-      <span class="mail" id="mail-text">adithms32@gmail.com</span>
+      <span class="mail" id="mail-text">madebyadithh@gmail.com</span>
       <button type="button" class="btn ghost" id="copy-btn">Copy email</button>
     </div>
     <div class="socials">
@@ -729,7 +743,7 @@ footer a:hover { color: var(--fg); }
 </div>
 
 <!-- Overlay: more motion videos. Videos keep their own original aspect ratios. -->
-<div class="cs" data-case="motion" role="dialog" aria-modal="true" aria-labelledby="cs-motion-title" hidden>
+<!-- <div class="cs" data-case="motion" role="dialog" aria-modal="true" aria-labelledby="cs-motion-title" hidden>
   <div class="cs-bar">
     <span class="mono">Motion design</span>
     <button type="button" class="btn ghost cs-close">Close <span aria-hidden="true">✕</span></button>
@@ -743,7 +757,7 @@ footer a:hover { color: var(--fg); }
       <article class="motion-gallery-card">
         <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Social media reel video" title="Social media reel"><source src="Videos/portfolio.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
         <div class="motion-copy"><h3>Portfolio Animation</h3></div>
-      </article>
+      </article> -->
       <!-- <article class="motion-gallery-card">
         <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Brand identity animation video" title="Brand identity animation"><source src="Videos/brand-animation.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
         <div class="motion-copy"><h3>Brand identity animation</h3><p>An identity study exploring shape, typography and brand personality.</p></div>
@@ -752,13 +766,13 @@ footer a:hover { color: var(--fg); }
         <div class="motion-media"><video controls playsinline preload="metadata" aria-label="Interface walkthrough video" title="Interface walkthrough"><source src="Videos/interface-walkthrough.mp4" type="video/mp4">Your browser does not support the video element.</video></div>
         <div class="motion-copy"><h3>Interface walkthrough</h3><p>A walkthrough highlighting key interactions and transitions.</p></div>
       </article> -->
-    </div>
+    <!-- </div>
     <div class="cs-next">
       <span class="mono">End of motion work</span>
       <button type="button" class="btn cs-back">Back to portfolio <span aria-hidden="true">↑</span></button>
     </div>
   </div>
-</div>
+</div> -->
 
 <!-- Overlay: all certificates (filled by script) -->
 <div class="cs" data-case="certificates" role="dialog" aria-modal="true" aria-labelledby="cs-certs-title" hidden>
@@ -932,6 +946,10 @@ footer a:hover { color: var(--fg); }
     };
     try { navigator.clipboard.writeText(mail.textContent).then(done, fallback); }
     catch (err) { fallback(); }
+    // Open a new compose window: the mail app on phones/tablets, Gmail in a new tab on desktop.
+    var to = encodeURIComponent(mail.textContent.trim());
+    if (isMobile) window.location.href = 'mailto:' + mail.textContent.trim();
+    else window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + to, '_blank', 'noopener');
   });
 
   /* ================= Case-study overlays ================= */
@@ -1164,7 +1182,7 @@ footer a:hover { color: var(--fg); }
   /* ================= Likes ================= */
 
   var likeBtn = $('#like-btn'), likeCount = $('#like-count'), likeMsg = $('#like-msg');
-  var DEFAULT_LIKES = 28000;
+  var DEFAULT_LIKES = 8700;
 
   function hasLiked() { try { return localStorage.getItem('portfolio-liked') === '1'; } catch (e) { return false; } }
   function markLiked() {
@@ -1186,7 +1204,13 @@ footer a:hover { color: var(--fg); }
   }
   if (hasLiked()) markLiked();
   loadCount();
-  likeBtn.addEventListener('click', function () { if (!hasLiked()) markLiked(); });
+  likeBtn.addEventListener('click', function () {
+    if (!hasLiked()) markLiked();
+    // Restart the animation on every tap.
+    likeBtn.classList.remove('pop');
+    void likeBtn.offsetWidth;
+    likeBtn.classList.add('pop');
+  });
 
   /* ================= Scroll reveal (loops in both directions) ================= */
 
