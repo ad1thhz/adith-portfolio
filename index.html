@@ -484,7 +484,7 @@ footer a:hover { color: var(--fg); }
         <span class="th" aria-hidden="true">th</span>
       </p>
       <div class="hero-info">
-        <p class="mono">UI/UX & Graphic Designer · Thrissur, Kerala</p>
+        <p class="mono">UI/UX Designer · Thrissur, Kerala</p>
         <p>I design simple, intuitive and meaningful digital experiences.</p>
         <div class="btns">
           <a class="btn" href="#work">View selected work <span aria-hidden="true">↓</span></a>
@@ -608,7 +608,7 @@ footer a:hover { color: var(--fg); }
       <figure class="poster p1"><div class="frame"><img src="Images/poster6.png" alt="Poster design 1" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster p2"><div class="frame"><img src="Images/poster8.jpg" alt="Poster design 2" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster p3"><div class="frame"><img src="Images/poster9.jpg" alt="Poster design 3" loading="lazy" onerror="this.remove()"></div></figure>
-      <figure class="poster p4"><div class="frame"><img src="Images/poster10.png" alt="Poster design 4" loading="lazy" onerror="this.remove()"></div></figure>
+      <figure class="poster p4"><div class="frame"><img src="Images/Poster3.jpg" alt="Poster design 4" loading="lazy" onerror="this.remove()"></div></figure>
     </div>
     <div class="more-wrap">
       <button type="button" class="btn ghost more-btn" data-open="posters" aria-haspopup="dialog">
@@ -756,7 +756,6 @@ footer a:hover { color: var(--fg); }
       <figure class="poster"><div class="frame"><img src="Images/Poster1.jpg" alt="Poster design 6" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster"><div class="frame"><img src="Images/Poster2.jpg" alt="Poster design 7" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster"><div class="frame"><img src="Images/Poster4.jpg" alt="Poster design 8" loading="lazy" onerror="this.remove()"></div></figure>
-      <figure class="poster"><div class="frame"><img src="Images/Poster3.jpg" alt="Poster design 8" loading="lazy" onerror="this.remove()"></div></figure>
     </div>
     <div class="cs-next">
       <span class="mono">End of posters</span>
@@ -1355,6 +1354,72 @@ footer a:hover { color: var(--fg); }
       });
     }, { passive: true });
   })();
+})();
+</script>
+<style>
+/* ===== Colour picker + automatic theme ===== */
+:root { --accent: var(--pick, #fff700); --on-accent: var(--on-pick, #000000); }
+.card { --accent: var(--pick, #fff700); }
+.hero::after, .hero-right::before { background: var(--pick, #fff700) !important; }
+.hero-right { color: var(--on-pick, #000); }
+.hero-art path[fill="#000"] { fill: var(--on-pick, #000); }
+
+:root.light { --bg: #ffffff; --surface: #f3f3f1; --surface-2: #e9e9e6; --line: #dcdcd8; --fg: #0a0a0a; --muted: #666666; color-scheme: light; }
+:root.light main > section:nth-of-type(even) { --bg: #000000; --surface: #0a0a0a; --surface-2: #121212; --line: #232323; --fg: #f4f4f2; --muted: #8d8d8d; --accent: #f4f4f2; --on-accent: #000000; color-scheme: dark; }
+:root.light .card { --fg: #0a0a0a; --muted: #5c5c5c; --line: #d2d2ce; background: #efefed; }
+:root.light .card .frame { background: #efefed; }
+:root.light footer { background: #ffffff; color: #0a0a0a; box-shadow: 0 0 0 100vmax #ffffff; }
+
+.nav .brand { margin-right: auto; }
+.theme-picker { position: relative; flex: none; display: flex; }
+.theme-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--pick, #fff700); border: 2px solid var(--fg); transition: transform .25s; }
+.theme-btn:hover { transform: scale(1.08); }
+.theme-panel { position: absolute; top: calc(100% + 12px); right: 0; display: grid; grid-template-columns: repeat(4, 36px); gap: 10px; padding: 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 12px 32px #0006; }
+.theme-panel button, .theme-any { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); }
+.theme-any { grid-column: 1 / -1; width: auto; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.8125rem; color: var(--fg); }
+.theme-any input { width: 28px; height: 28px; padding: 0; border: 0; background: none; }
+</style>
+<script>
+(function () {
+  var nav = document.querySelector('.nav'), root = document.documentElement;
+  var box = document.createElement('div');
+  box.className = 'theme-picker';
+  box.innerHTML = '<button type="button" class="theme-btn" aria-label="Choose site colour" aria-expanded="false"></button>' +
+    '<div class="theme-panel" hidden><label class="theme-any">Any colour <input type="color" value="#fff700"></label></div>';
+  nav.appendChild(box);
+  var btn = box.firstChild, panel = box.lastChild, any = panel.querySelector('input');
+
+  // Relative luminance decides the theme: bright accent = dark theme, dark accent = light theme.
+  function luminance(hex) {
+    var c = [1, 3, 5].map(function (i) {
+      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function apply(hex) {
+    var bright = luminance(hex) > 0.179;
+    root.style.setProperty('--pick', hex);
+    root.style.setProperty('--on-pick', bright ? '#000000' : '#ffffff');
+    root.classList.toggle('light', !bright);
+    any.value = hex;
+    try { localStorage.setItem('portfolio-colour', hex); } catch (e) {}
+  }
+  function open(state) { panel.hidden = !state; btn.setAttribute('aria-expanded', String(state)); }
+
+  ['#fff700', '#b6ff3c', '#00e5ff', '#ff7ac6', '#4b2bd6', '#0b3d91', '#8a1538', '#0f5132'].forEach(function (hex) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', 'Colour ' + hex);
+    b.addEventListener('click', function () { apply(hex); open(false); });
+    panel.insertBefore(b, panel.querySelector('.theme-any'));
+  });
+  any.addEventListener('input', function () { apply(any.value); });
+  btn.addEventListener('click', function () { open(panel.hidden); });
+  document.addEventListener('click', function (e) { if (!box.contains(e.target)) open(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+
+  var saved; try { saved = localStorage.getItem('portfolio-colour'); } catch (e) {}
+  if (/^#[0-9a-f]{6}$/i.test(saved)) apply(saved);
 })();
 </script>
 </body>
