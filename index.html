@@ -310,6 +310,28 @@ main > section:nth-of-type(even) {
 .like-count { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--muted); letter-spacing: 0.06em; }
 .like-msg { min-height: 1.6em; color: var(--muted); font-family: var(--font-mono); font-size: 0.8125rem; letter-spacing: 0.06em; }
 
+/* ===== Star cursor (mouse only; .star-on is added by the script) ===== */
+html.star-on, html.star-on * { cursor: none !important; }
+.star-cursor, .star-echo { position: fixed; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; pointer-events: none; overflow: visible; }
+.star-cursor { z-index: 1000; opacity: 0; filter: drop-shadow(0 0 3px #8b74ff); }
+html.star-on .star-cursor { opacity: 1; }
+.star-cursor .layer1 { fill: #14083f; }
+.star-cursor .layer2 { fill: #6b4fff; }
+.star-cursor .layer3 { fill: #c9c0ff; opacity: .8; }
+.star-cursor path { transition: fill .2s; }
+.star-cursor.hover { filter: drop-shadow(0 0 3px #ff4d6d); }
+.star-cursor.hover .layer1 { fill: #3d0713; }
+.star-cursor.hover .layer2 { fill: #ff4d6d; }
+.star-cursor.hover .layer3 { fill: #ffd0d8; }
+.star-cursor .turn { animation: star-turn 6s linear infinite; }
+.star-cursor.hit .turn { animation: star-hit .45s cubic-bezier(.3,1.6,.5,1); }
+.star-echo { z-index: 999; fill: none; stroke: #6b4fff; animation: star-echo .6s ease-out both; }
+.star-echo path { stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+@keyframes star-turn { to { transform: rotate(360deg); } }
+@keyframes star-hit { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(.5) rotate(90deg); } 100% { transform: scale(1) rotate(360deg); } }
+@keyframes star-echo { 0% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(2.6) rotate(60deg); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .star-cursor .turn, .star-cursor.hit .turn { animation: none; } }
+
 /* ===== Footer ===== */
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 28px; background: #000; color: #f4f4f2; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); }
 footer a:hover { color: var(--fg); }
@@ -462,7 +484,7 @@ footer a:hover { color: var(--fg); }
         <span class="th" aria-hidden="true">th</span>
       </p>
       <div class="hero-info">
-        <p class="mono">UI/UX Designer · Thrissur, Kerala</p>
+        <p class="mono">UI/UX & Graphic Designer · Thrissur, Kerala</p>
         <p>I design simple, intuitive and meaningful digital experiences.</p>
         <div class="btns">
           <a class="btn" href="#work">View selected work <span aria-hidden="true">↓</span></a>
@@ -952,6 +974,57 @@ footer a:hover { color: var(--fg); }
     if (isMobile) window.location.href = 'mailto:' + mail.textContent.trim();
     else window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + to, '_blank', 'noopener');
   });
+
+  /* ================= Star cursor ================= */
+
+  (function initStarCursor() {
+    var NS = 'http://www.w3.org/2000/svg', root = document.documentElement;
+    function starSvg(cls) {
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', cls);
+      svg.setAttribute('viewBox', '-100 -100 200 200');
+      svg.setAttribute('aria-hidden', 'true');
+      return svg;
+    }
+    var star = starSvg('star-cursor');
+    // Same three layers as #star-art, drawn here so their colours can change on hover.
+    var starPath = document.getElementById('star-path').getAttribute('d');
+    star.innerHTML = '<g class="turn">' + [1, 0.86, 0.46].map(function (k, i) {
+      return '<path class="layer' + (i + 1) + '" d="' + starPath + '" transform="scale(' + k + ') translate(-100 -100)"/>';
+    }).join('') + '</g>';
+    document.body.appendChild(star);
+
+    function move(e) {
+      // Touch and pen keep their normal behaviour.
+      if (e.pointerType !== 'mouse') { root.classList.remove('star-on'); return false; }
+      star.style.left = e.clientX + 'px';
+      star.style.top = e.clientY + 'px';
+      root.classList.add('star-on');
+      return true;
+    }
+    function echo(x, y, delay) {
+      var ring = starSvg('star-echo');
+      ring.innerHTML = '<path transform="translate(-100 -100)" d="' + document.getElementById('star-path').getAttribute('d') + '"/>';
+      ring.style.left = x + 'px';
+      ring.style.top = y + 'px';
+      ring.style.animationDelay = delay + 'ms';
+      document.body.appendChild(ring);
+      setTimeout(function () { ring.remove(); }, 600 + delay);
+    }
+    window.addEventListener('pointermove', move, { passive: true });
+    document.addEventListener('pointerover', function (e) {
+      star.classList.toggle('hover', !!e.target.closest('a[href], button, [data-open], [role="button"], label, summary, input, select, textarea'));
+    });
+    window.addEventListener('pointerdown', function (e) {
+      if (!move(e) || e.button !== 0) return;
+      star.classList.remove('hit');
+      void star.getBoundingClientRect();
+      star.classList.add('hit');
+      if (!reduce) { echo(e.clientX, e.clientY, 0); echo(e.clientX, e.clientY, 130); }
+    }, true);
+    star.addEventListener('animationend', function () { star.classList.remove('hit'); });
+    document.addEventListener('mouseleave', function () { root.classList.remove('star-on'); });
+  })();
 
   /* ================= Case-study overlays ================= */
 
