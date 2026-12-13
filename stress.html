@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Popping stars</title>
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #05030f; color: #f4f4f2; font-family: Geist, "Helvetica Neue", Arial, sans-serif; }
+body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.back { position: fixed; z-index: 5; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px; padding: 10px 16px; border: 1px solid #ffffff33; border-radius: 999px; color: inherit; text-decoration: none; font-size: .875rem; }
+.back:hover { border-color: #a996ff; }
+.hint { position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #8d8d8d; font-size: .875rem; pointer-events: none; }
+.star { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; will-change: transform; }
+.star svg { display: block; width: 100%; height: 100%; animation: turn var(--t) linear infinite; }
+.star:focus-visible { outline: 2px solid #a996ff; }
+.echo, .spark { position: absolute; pointer-events: none; }
+.echo { overflow: visible; fill: none; stroke: #a996ff; animation: echo .7s ease-out both; }
+.echo path { stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.spark { width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff700; animation: spark .7s ease-out forwards; }
+@keyframes turn { to { transform: rotate(360deg); } }
+@keyframes echo { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.7) rotate(60deg); opacity: 0; } }
+@keyframes spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .star svg { animation: none; } .echo, .spark { animation-duration: .2s; } }
+.mute { position: fixed; z-index: 5; top: calc(12px + env(safe-area-inset-top, 0px)); width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff33; border-radius: 50%; color: #f4f4f2; background: none; cursor: pointer; }
+.mute:hover { border-color: #a996ff; }
+.mute svg { width: 18px; height: 18px; }
+.mute .off, .mute[aria-pressed="true"] .on { display: none; }
+.mute[aria-pressed="true"] .off { display: inline; }
+.bar { --c: hsl(0, 100%, 58%); position: fixed; z-index: 6; left: 16px; right: 16px; top: calc(64px + env(safe-area-inset-top, 0px)); height: 10px; padding: 1px; border: 1px solid var(--c); border-radius: 999px; box-shadow: 0 0 6px var(--c), 0 0 14px var(--c); pointer-events: none; }
+.bar i { display: block; height: 100%; min-width: 6px; width: 0; border-radius: 999px; background: var(--c); }
+.done { position: fixed; z-index: 6; left: 16px; right: 16px; top: 45%; margin: 0; text-align: center; font-size: clamp(1.5rem, 6vw, 2.75rem); font-weight: 700; color: #6dff9c; text-shadow: 0 2px 16px #000; pointer-events: none; }
+.remind { position: fixed; z-index: 7; left: 16px; top: calc(88px + env(safe-area-inset-top, 0px)); width: min(300px, calc(100% - 32px)); padding: 16px; border-radius: 18px; background: #16122b; border: 1px solid #a996ff66; box-shadow: 0 16px 40px #000a; }
+.remind[hidden], .done[hidden] { display: none; }
+.remind p { margin: 0 36px 12px 0; font-size: .9375rem; }
+.remind a { display: flex; justify-content: center; padding: 10px 14px; border-radius: 999px; background: #6dff9c; color: #05030f; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.remind .close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #ffffff14; color: #f4f4f2; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<a class="back" href="index.html">← Back to portfolio</a>
+<button type="button" class="mute" aria-label="Mute sound" aria-pressed="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.500a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6M22 9l-6 6"/></svg>
+</button>
+<p class="hint">Breathe. Pop a star.</p>
+<div class="bar" role="progressbar" aria-label="Stress-free progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
+<p class="done" role="status" hidden>You are now stress free.</p>
+<div class="remind" role="dialog" aria-label="Break reminder" hidden>
+  <p>Your 30-second break is up. Ready to head back?</p>
+  <button type="button" class="close" aria-label="Close reminder">✕</button>
+  <a href="index.html">Go back</a>
+</div>
+<script>
+(function () {
+  var D = 'M100 0 Q90 82.7 13.4 50 Q80 100 13.4 150 Q90 117.3 100 200 Q110 117.3 186.6 150 Q120 100 186.6 50 Q110 82.7 100 0Z';
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var stars = [], last = 0;
+  var art = [['#14083f', 1], ['#6b4fff', .86], ['#c9c0ff', .46]].map(function (l) {
+    return '<path d="' + D + '" fill="' + l[0] + '" transform="scale(' + l[1] + ') translate(-100 -100)"/>';
+  }).join('');
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function place(s) { s.el.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px)'; }
+
+  function add(anywhere) {
+    var size = rand(48, Math.min(120, Math.max(72, innerWidth / 7)));
+    var el = document.createElement('button');
+    el.type = 'button'; el.className = 'star'; el.setAttribute('aria-label', 'Pop star');
+    el.style.width = el.style.height = size + 'px';
+    el.style.setProperty('--t', rand(14, 30) + 's');
+    el.innerHTML = '<svg viewBox="-100 -100 200 200" aria-hidden="true">' + art + '</svg>';
+    var s = {
+      el: el, size: size, speed: rand(18, 45),
+      x: rand(8, Math.max(9, innerWidth - size - 8)),
+      y: anywhere ? rand(70, Math.max(71, innerHeight - size - 60)) : innerHeight + 10
+    };
+    function pop() { burst(s); }
+    el.addEventListener('pointerdown', pop);
+    el.addEventListener('click', function (e) { if (e.detail === 0) pop(); }); // keyboard
+    stars.push(s); place(s); document.body.appendChild(el);
+  }
+
+  // Soft pop made in the browser (no audio file): a quick bubble tone plus a breathy crackle.
+  var audio = null;
+  function unlock() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    if (!audio) audio = new AC();
+    if (audio.state === 'suspended') audio.resume();
+  }
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (t) { addEventListener(t, unlock, true); });
+
+  function popSound(size) {
+    if (muted) return;
+    unlock();
+    if (!audio) return;
+    var t = audio.currentTime, pitch = rand(.9, 1.15) * (90 / size + .4);
+    var osc = audio.createOscillator(), tone = audio.createGain();
+    osc.frequency.setValueAtTime(260 * pitch, t);
+    osc.frequency.exponentialRampToValueAtTime(720 * pitch, t + .07);
+    tone.gain.setValueAtTime(.0001, t);
+    tone.gain.exponentialRampToValueAtTime(.22, t + .008);
+    tone.gain.exponentialRampToValueAtTime(.0001, t + .12);
+    osc.connect(tone); tone.connect(audio.destination);
+    osc.start(t); osc.stop(t + .13);
+
+    var buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * .09), audio.sampleRate), data = buffer.getChannelData(0);
+    for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
+    var noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), level = audio.createGain();
+    noise.buffer = buffer;
+    filter.type = 'bandpass'; filter.frequency.value = 3200 * pitch; filter.Q.value = .8;
+    level.gain.value = .16;
+    noise.connect(filter); filter.connect(level); level.connect(audio.destination);
+    noise.start(t);
+  }
+
+  function burst(s) {
+    var i = stars.indexOf(s);
+    if (i < 0) return;
+    stars.splice(i, 1);
+    popSound(s.size);
+    var cx = s.x + s.size / 2, cy = s.y + s.size / 2;
+    s.el.remove();
+    var ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    ring.setAttribute('class', 'echo');
+    ring.setAttribute('viewBox', '-100 -100 200 200');
+    ring.innerHTML = '<path d="' + D + '" transform="translate(-100 -100)"/>';
+    ring.style.cssText = 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.size + 'px;height:' + s.size + 'px';
+    var bits = [ring];
+    for (var n = 0; n < 6; n++) {
+      var dot = document.createElement('i'), a = Math.PI * n / 3;
+      dot.className = 'spark';
+      dot.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * s.size * .8 + 'px;--y:' + Math.sin(a) * s.size * .8 + 'px';
+      bits.push(dot);
+    }
+    bits.forEach(function (b) { document.body.appendChild(b); });
+    setTimeout(function () { bits.forEach(function (b) { b.remove(); }); add(calm); }, 750);
+  }
+
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05) || 0;
+    last = now;
+    if (!calm) stars.forEach(function (s) {
+      s.y -= s.speed * dt;
+      if (s.y < -s.size) { s.y = innerHeight + 10; s.x = rand(8, Math.max(9, innerWidth - s.size - 8)); }
+      place(s);
+    });
+    requestAnimationFrame(frame);
+  }
+
+  // 30-second break: red to green, then a gentle reminder. Play is never blocked.
+  var bar = document.querySelector('.bar'), fill = bar.firstChild, done = document.querySelector('.done'), remind = document.querySelector('.remind');
+  var elapsed = 0, previous = Date.now(), finished = false, remindAt = null;
+  function progress() {
+    var now = Date.now();
+    if (!document.hidden) elapsed += Math.min(now - previous, 500) / 1000;
+    previous = now;
+    var k = Math.min(elapsed / 30, 1);
+    fill.style.width = k * 100 + '%';
+    bar.style.setProperty('--c', 'hsl(' + Math.round(k * 130) + ', 100%, 58%)');
+    bar.setAttribute('aria-valuenow', Math.floor(k * 30));
+    if (k === 1 && !finished) {
+      finished = true;
+      done.hidden = remind.hidden = false;
+      setTimeout(function () { done.hidden = true; }, 3500);
+    }
+    if (remindAt !== null && elapsed >= remindAt) { remindAt = null; remind.hidden = false; }
+  }
+  setInterval(progress, 100);
+  // Closing the reminder brings it back after one minute.
+  remind.querySelector('.close').addEventListener('click', function () {
+    remind.hidden = true;
+    remindAt = elapsed + 60;
+  });
+
+  // Mute button sits right after the back button.
+  var mute = document.querySelector('.mute'), back = document.querySelector('.back');
+  function placeMute() { mute.style.left = back.offsetLeft + back.offsetWidth + 10 + 'px'; }
+  placeMute();
+  addEventListener('resize', placeMute);
+  addEventListener('load', placeMute);
+  var muted = false;
+  try { muted = localStorage.getItem('stars-muted') === '1'; } catch (e) {}
+  mute.setAttribute('aria-pressed', String(muted));
+  mute.addEventListener('click', function () {
+    muted = !muted;
+    mute.setAttribute('aria-pressed', String(muted));
+    try { localStorage.setItem('stars-muted', muted ? '1' : '0'); } catch (e) {}
+  });
+
+  var count = innerWidth < 700 ? 7 : 12;
+  for (var i = 0; i < count; i++) add(true);
+  addEventListener('resize', function () {
+    stars.forEach(function (s) { s.x = Math.min(s.x, Math.max(8, innerWidth - s.size - 8)); place(s); });
+  });
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

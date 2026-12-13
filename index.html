@@ -336,6 +336,9 @@ html.star-on .star-cursor { opacity: 1; }
 footer { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 28px; background: #000; color: #f4f4f2; box-shadow: 0 0 0 100vmax #000; clip-path: inset(0 -100vmax); }
 footer a:hover { color: var(--fg); }
 
+/* Stress-break link in the footer */
+.stress { flex-basis: 100%; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px 20px; padding-bottom: 28px; border-bottom: 1px solid var(--line); text-align: center; }
+
 /* ===== Overlays (case studies, posters, certificates) ===== */
 .cs { position: fixed; inset: 0; z-index: 50; background: var(--bg); overflow-y: auto; padding-inline: var(--gutter); padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .cs-bar { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 16px; height: 64px; background: var(--bg); border-bottom: 1px solid var(--line); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
@@ -736,6 +739,10 @@ footer a:hover { color: var(--fg); }
 </main>
 
 <footer class="wrap">
+  <div class="stress">
+    <p>Feeling stressed?</p>
+    <a class="btn ghost" href="stress.html">Take a 30-second break →</a>
+  </div>
   <p class="mono">© <span id="year">2026</span> Adith M S</p>
   <a class="mono" href="#top">Back to top ↑</a>
 </footer>
