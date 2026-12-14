@@ -67,14 +67,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </div>
 <script>
 (function () {
-  var IN = 4, OUT = 6, SMALL = .42;
+  // IN and OUT set how fast the orb moves. The session ends after SETS breaths, however long they take.
+  var IN = 4, OUT = 6, SMALL = .42, SETS = 3, MIN_HOLD = 2;
   function $(s) { return document.querySelector(s); }
   var pad = $('.pad'), orb = $('.orb'), title = $('.say h1'), note = $('.say p'), bar = $('.bar'), fill = bar.firstChild;
   var face = $('.face'), faces = ['😢', '😟', '😐', '🙂', '😄'], remind = $('.remind'), mute = $('.mute');
-  var phase = 'idle', time = 0, size = SMALL, from = SMALL, total = 0, stage = 0, finished = false, last = 0;
+  var phase = 'idle', time = 0, size = SMALL, from = SMALL, stage = 0, finished = false, last = 0, sets = 0, held = 0;
 
-  // Soft tone that rises as you breathe in and falls as you breathe out.
-  var audio, osc, gain, muted = false;
+  // Soft breathing made from filtered noise: it swells and fades with each breath.
+  var audio, filter, gain, muted = false;
   try { muted = localStorage.getItem('stars-muted') === '1'; } catch (e) {}
   mute.style.left = '62px';
   mute.setAttribute('aria-pressed', String(muted));
@@ -82,33 +83,70 @@ button { font: inherit; color: inherit; cursor: pointer; }
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     if (!audio) {
-      audio = new AC(); osc = audio.createOscillator(); gain = audio.createGain();
-      gain.gain.value = 0; osc.connect(gain); gain.connect(audio.destination); osc.start();
+      audio = new AC();
+      var buffer = audio.createBuffer(1, audio.sampleRate * 3, audio.sampleRate), data = buffer.getChannelData(0), low = 0;
+      for (var n = 0; n < data.length; n++) { low = low * .6 + (Math.random() * 2 - 1) * .4; data[n] = low; }
+      var noise = audio.createBufferSource();
+      noise.buffer = buffer; noise.loop = true;
+      filter = audio.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = .7;
+      gain = audio.createGain(); gain.gain.value = 0;
+      noise.connect(filter); filter.connect(gain); gain.connect(audio.destination); noise.start();
     }
     if (audio.state === 'suspended') audio.resume();
   }
   function tone() {
     if (!audio) return;
     var on = !muted && (phase === 'in' || phase === 'out') && !document.hidden;
-    gain.gain.setTargetAtTime(on ? .06 : 0, audio.currentTime, .15);
-    osc.frequency.setTargetAtTime(130 + 130 * size, audio.currentTime, .1);
+    var k = Math.min(time / (phase === 'in' ? IN : OUT), 1);
+    var swell = on ? Math.pow(Math.sin(Math.PI * k), .8) : 0;
+    gain.gain.setTargetAtTime(swell * (phase === 'in' ? .14 : .11), audio.currentTime, .12);
+    filter.frequency.setTargetAtTime(phase === 'in' ? 500 + 700 * k : 800 - 500 * k, audio.currentTime, .12);
   }
+
+  // Spoken instructions use the voice built into the visitor's device, preferring a female English one.
+  var speech = window.speechSynthesis;
+  var LADY = /female|samantha|karen|moira|tessa|serena|victoria|zira|aria|jenny|sonia|libby|neerja|heera|veena|google uk english female|google us english/i;
+  function voice() {
+    var list = speech.getVoices().filter(function (v) { return /^en/i.test(v.lang); });
+    var ladies = list.filter(function (v) { return LADY.test(v.name) && !/\bmale\b/i.test(v.name); });
+    return ladies.filter(function (v) { return /natural|neural|premium|enhanced/i.test(v.name); })[0] || ladies[0] || null;
+  }
+  function speak(text) {
+    if (!speech) return;
+    speech.cancel();
+    if (muted || document.hidden) return;
+    var u = new SpeechSynthesisUtterance(text), v = voice();
+    if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'en-US';
+    u.rate = .82; u.pitch = 1.05; u.volume = .9;
+    speech.speak(u);
+  }
+  if (speech) speech.getVoices();
+  document.addEventListener('visibilitychange', function () { if (document.hidden && speech) speech.cancel(); });
+
   mute.addEventListener('click', function () {
     muted = !muted;
     mute.setAttribute('aria-pressed', String(muted));
     try { localStorage.setItem('stars-muted', muted ? '1' : '0'); } catch (e) {}
+    if (muted && speech) speech.cancel();
     tone();
   });
 
-  function say(a, b) { if (title.textContent !== a) { title.textContent = a; note.textContent = b; } }
+  function say(a, b) {
+    if (title.textContent === a) return;
+    title.textContent = a; note.textContent = b;
+    // Instructions are spoken for the first breath only; the closing message is always spoken.
+    if (finished || (sets === 0 && phase !== 'idle')) speak(a + '. ' + b + '.');
+  }
   function press() {
     if (phase === 'in' || !remind.hidden) return;
+    // Pressing again during the breath out completes that set.
+    if (phase === 'out') { complete(); if (finished) return; }
     sound(); phase = 'in'; time = 0; from = size;
     say('Breathe in', 'Keep holding');
   }
   function release() {
     if (phase !== 'in') return;
-    phase = 'out'; time = 0; from = size;
+    held = time; phase = 'out'; time = 0; from = size;
     say('Breathe out', 'Slowly and gently');
   }
   pad.addEventListener('pointerdown', function (e) { if (e.button) return; pad.setPointerCapture(e.pointerId); press(); });
@@ -118,8 +156,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   pad.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') release(); });
   addEventListener('blur', release);
 
+  function complete() {
+    var counted = held >= MIN_HOLD;
+    if (counted) sets++;
+    held = 0; phase = 'idle';
+    if (sets >= SETS) {
+      finished = true; remind.hidden = false; say('Well done', 'Three calm breaths');
+    } else {
+      say('Press and hold', counted ? sets + ' of ' + SETS + ' sets done' : 'Hold a little longer to count the set');
+    }
+    meter();
+  }
   function meter() {
-    var k = total / ((IN + OUT) * 3); if (k > .998) k = 1;
+    var part = 0;
+    if (phase === 'in') part = .4 * Math.min(time / IN, 1);
+    else if (phase === 'out' && held >= MIN_HOLD) part = .4 * Math.min(held / IN, 1) + .6 * time / OUT;
+    var k = Math.min((sets + part) / SETS, 1);
     fill.style.width = k * 100 + '%';
     bar.style.setProperty('--c', 'hsl(' + Math.round(k * 140) + ', 80%, 60%)');
     bar.setAttribute('aria-valuenow', Math.round(k * 100));
@@ -128,7 +180,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
       stage = reached; face.textContent = faces[stage];
       face.classList.remove('pop'); void face.offsetWidth; face.classList.add('pop');
     }
-    if (k === 1 && !finished) { finished = true; phase = 'idle'; remind.hidden = false; say('Well done', 'Three calm breaths'); }
   }
   function ease(x) { return (1 - Math.cos(Math.PI * x)) / 2; }
   function frame(now) {
@@ -137,12 +188,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
     if (phase !== 'idle') {
       var length = phase === 'in' ? IN : OUT, step = Math.min(dt, length - time);
       time += step;
-      if (!finished) total += step;
       size = from + ((phase === 'in' ? 1 : SMALL) - from) * ease(Math.min(time / length, 1));
       orb.style.transform = 'scale(' + size + ')';
       if (time >= length - .001) {
         if (phase === 'in') say('Now let go', 'Breathe out');
-        else { phase = 'idle'; say('Press and hold', 'Take the next breath when ready'); }
+        else complete();
       }
       meter();
     }
@@ -152,7 +202,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   function hide() { remind.hidden = true; }
   $('.remind .close').addEventListener('click', hide);
   $('.remind .again').addEventListener('click', function () {
-    hide(); total = 0; finished = false; phase = 'idle'; size = SMALL; orb.style.transform = 'scale(' + SMALL + ')';
+    hide(); sets = 0; held = 0; time = 0; finished = false; phase = 'idle'; size = SMALL; orb.style.transform = 'scale(' + SMALL + ')';
     meter(); say('Press and hold', 'Touch the orb to start breathing in');
   });
   requestAnimationFrame(frame);
