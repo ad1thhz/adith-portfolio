@@ -3,195 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Popping stars</title>
+<title>Breathing orb</title>
 <style>
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #05030f; color: #f4f4f2; font-family: Geist, "Helvetica Neue", Arial, sans-serif; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0b10; color: #f5f5f7; font-family: Geist, Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
 body { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.back { position: fixed; z-index: 5; top: calc(12px + env(safe-area-inset-top, 0px)); left: 16px; padding: 10px 16px; border: 1px solid #ffffff33; border-radius: 999px; color: inherit; text-decoration: none; font-size: .875rem; }
-.back:hover { border-color: #a996ff; }
-.hint { position: fixed; left: 16px; right: 16px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #8d8d8d; font-size: .875rem; pointer-events: none; }
-.star { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; border-radius: 50%; cursor: pointer; will-change: transform; }
-.star svg { display: block; width: 100%; height: 100%; animation: turn var(--t) linear infinite; }
-.star:focus-visible { outline: 2px solid #a996ff; }
-.echo, .spark { position: absolute; pointer-events: none; }
-.echo { overflow: visible; fill: none; stroke: #a996ff; animation: echo .7s ease-out both; }
-.echo path { stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.spark { width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #fff700; animation: spark .7s ease-out forwards; }
-@keyframes turn { to { transform: rotate(360deg); } }
-@keyframes echo { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.7) rotate(60deg); opacity: 0; } }
-@keyframes spark { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--x), var(--y)); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .star svg { animation: none; } .echo, .spark { animation-duration: .2s; } }
-.mute { position: fixed; z-index: 5; top: calc(12px + env(safe-area-inset-top, 0px)); width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff33; border-radius: 50%; color: #f4f4f2; background: none; cursor: pointer; }
-.mute:hover { border-color: #a996ff; }
-.mute svg { width: 18px; height: 18px; }
+body::before { content: ""; position: fixed; inset: -20%; pointer-events: none; background: radial-gradient(40% 40% at 25% 30%, #5b4bff40, transparent 70%), radial-gradient(35% 35% at 80% 70%, #ff5fa230, transparent 70%), radial-gradient(35% 35% at 65% 20%, #22d3ee22, transparent 70%); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(5%, 4%) scale(1.08); } }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.back, .mute, .meter { position: fixed; z-index: 6; background: #ffffff0d; border: 1px solid #ffffff14; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border-radius: 999px; }
+.back, .mute { top: calc(14px + env(safe-area-inset-top, 0px)); width: 40px; height: 40px; display: grid; place-items: center; padding: 0; color: inherit; text-decoration: none; }
+.back { left: 14px; }
+.back:hover, .mute:hover { background: #ffffff1f; }
+.back svg, .mute svg { width: 18px; height: 18px; }
 .mute .off, .mute[aria-pressed="true"] .on { display: none; }
 .mute[aria-pressed="true"] .off { display: inline; }
-.bar { --c: hsl(0, 100%, 58%); position: fixed; z-index: 6; left: 16px; right: 16px; top: calc(64px + env(safe-area-inset-top, 0px)); height: 10px; padding: 1px; border: 1px solid var(--c); border-radius: 999px; box-shadow: 0 0 6px var(--c), 0 0 14px var(--c); pointer-events: none; }
-.bar i { display: block; height: 100%; min-width: 6px; width: 0; border-radius: 999px; background: var(--c); }
-.done { position: fixed; z-index: 6; left: 16px; right: 16px; top: 45%; margin: 0; text-align: center; font-size: clamp(1.5rem, 6vw, 2.75rem); font-weight: 700; color: #6dff9c; text-shadow: 0 2px 16px #000; pointer-events: none; }
-.remind { position: fixed; z-index: 7; left: 16px; top: calc(88px + env(safe-area-inset-top, 0px)); width: min(300px, calc(100% - 32px)); padding: 16px; border-radius: 18px; background: #16122b; border: 1px solid #a996ff66; box-shadow: 0 16px 40px #000a; }
+.meter { top: calc(14px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% 0; height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; pointer-events: none; }
+.face { font-size: 22px; line-height: 1; width: 26px; text-align: center; }
+.face.pop { animation: pop .5s ease-out; }
+@keyframes pop { 40% { transform: scale(1.5) rotate(-8deg); } }
+.bar { --c: hsl(0, 85%, 62%); width: 72px; height: 5px; border-radius: 999px; background: #ffffff1c; overflow: hidden; }
+.bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--c); transition: width .1s linear; }.done, .remind { position: fixed; z-index: 7; left: 50%; translate: -50% 0; width: min(340px, calc(100% - 32px)); text-align: center; }
+.done { top: 30%; margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; pointer-events: none; }
+.remind { bottom: calc(96px + env(safe-area-inset-bottom, 0px)); padding: 22px 18px 18px; border-radius: 24px; background: #17171ef2; border: 1px solid #ffffff1a; box-shadow: 0 24px 60px #0009; }
 .remind[hidden], .done[hidden] { display: none; }
-.remind p { margin: 0 36px 12px 0; font-size: .9375rem; }
-.remind a { display: flex; justify-content: center; padding: 10px 14px; border-radius: 999px; background: #6dff9c; color: #05030f; font-size: .875rem; font-weight: 600; text-decoration: none; }
-.remind .close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: #ffffff14; color: #f4f4f2; font: inherit; cursor: pointer; }
+.remind p { margin: 0 28px 16px; font-size: .9375rem; }
+.remind a { display: block; padding: 12px; border-radius: 14px; background: #f5f5f7; color: #0b0b10; font-size: .875rem; font-weight: 600; text-decoration: none; }
+.remind .close { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: #ffffff12; }
+
+.stage { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 34px; }
+.pad { position: relative; width: min(320px, 78vw, 52vh); aspect-ratio: 1; padding: 0; border: 2px dashed #ffffff2e; border-radius: 50%; background: none; -webkit-touch-callout: none; }
+.orb { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e8fbff, #54d8ee 35%, #6b4fff 80%); box-shadow: 0 0 80px #6b4fff99; transform: scale(.42); }
+.say { text-align: center; padding: 0 16px; }
+.say h1 { margin: 0 0 8px; font-size: 1.75rem; font-weight: 600; letter-spacing: -.02em; }
+.say p { margin: 0; color: #9d9daa; font-size: .9375rem; }
+.safe { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; color: #6f6f7c; font-size: .75rem; }
+.remind { bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+.remind .again { display: block; width: 100%; margin-top: 8px; padding: 10px; border: 0; background: none; color: #9d9daa; font-size: .875rem; }
+@media (max-width: 640px) { .meter { top: calc(64px + env(safe-area-inset-top, 0px)); } }
+@media (prefers-reduced-motion: reduce) { body::before, .face.pop { animation: none; } }
 </style>
 </head>
 <body>
-<a class="back" href="index.html">← Back to portfolio</a>
+<a class="back" href="index.html" aria-label="Back to portfolio" title="Back to portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></a>
 <button type="button" class="mute" aria-label="Mute sound" aria-pressed="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/><path class="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.500a9 9 0 0 1 0 13"/><path class="off" d="m16 9 6 6M22 9l-6 6"/></svg>
 </button>
-<p class="hint">Breathe. Pop a star.</p>
-<div class="bar" role="progressbar" aria-label="Stress-free progress" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"><i></i></div>
-<p class="done" role="status" hidden>You are now stress free.</p>
-<div class="remind" role="dialog" aria-label="Break reminder" hidden>
-  <p>Your 30-second break is up. Ready to head back?</p>
-  <button type="button" class="close" aria-label="Close reminder">✕</button>
+<div class="meter">
+  <span class="face" aria-hidden="true">😢</span>
+  <div class="bar" role="progressbar" aria-label="Calm progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+</div>
+<main class="stage">
+  <button type="button" class="pad" aria-label="Hold to breathe in, release to breathe out"><span class="orb"></span></button>
+  <div class="say" aria-live="polite"><h1>Press and hold</h1><p>Touch the orb to start breathing in</p></div>
+</main>
+<p class="safe">Breathe at a pace that feels comfortable. Stop if you feel dizzy.</p>
+<div class="remind" role="dialog" aria-label="Break finished" hidden>
+  <button type="button" class="close" aria-label="Close">✕</button>
+  <p><b>You are now stress free.</b><br>Ready to head back?</p>
   <a href="index.html">Go back</a>
+  <button type="button" class="again">Breathe again</button>
 </div>
 <script>
 (function () {
-  var D = 'M100 0 Q90 82.7 13.4 50 Q80 100 13.4 150 Q90 117.3 100 200 Q110 117.3 186.6 150 Q120 100 186.6 50 Q110 82.7 100 0Z';
-  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var stars = [], last = 0;
-  var art = [['#14083f', 1], ['#6b4fff', .86], ['#c9c0ff', .46]].map(function (l) {
-    return '<path d="' + D + '" fill="' + l[0] + '" transform="scale(' + l[1] + ') translate(-100 -100)"/>';
-  }).join('');
+  var IN = 4, OUT = 6, SMALL = .42;
+  function $(s) { return document.querySelector(s); }
+  var pad = $('.pad'), orb = $('.orb'), title = $('.say h1'), note = $('.say p'), bar = $('.bar'), fill = bar.firstChild;
+  var face = $('.face'), faces = ['😢', '😟', '😐', '🙂', '😄'], remind = $('.remind'), mute = $('.mute');
+  var phase = 'idle', time = 0, size = SMALL, from = SMALL, total = 0, stage = 0, finished = false, last = 0;
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
-  function place(s) { s.el.style.transform = 'translate(' + s.x + 'px,' + s.y + 'px)'; }
-
-  function add(anywhere) {
-    var size = rand(48, Math.min(120, Math.max(72, innerWidth / 7)));
-    var el = document.createElement('button');
-    el.type = 'button'; el.className = 'star'; el.setAttribute('aria-label', 'Pop star');
-    el.style.width = el.style.height = size + 'px';
-    el.style.setProperty('--t', rand(14, 30) + 's');
-    el.innerHTML = '<svg viewBox="-100 -100 200 200" aria-hidden="true">' + art + '</svg>';
-    var s = {
-      el: el, size: size, speed: rand(18, 45),
-      x: rand(8, Math.max(9, innerWidth - size - 8)),
-      y: anywhere ? rand(70, Math.max(71, innerHeight - size - 60)) : innerHeight + 10
-    };
-    function pop() { burst(s); }
-    el.addEventListener('pointerdown', pop);
-    el.addEventListener('click', function (e) { if (e.detail === 0) pop(); }); // keyboard
-    stars.push(s); place(s); document.body.appendChild(el);
-  }
-
-  // Soft pop made in the browser (no audio file): a quick bubble tone plus a breathy crackle.
-  var audio = null;
-  function unlock() {
+  // Soft tone that rises as you breathe in and falls as you breathe out.
+  var audio, osc, gain, muted = false;
+  try { muted = localStorage.getItem('stars-muted') === '1'; } catch (e) {}
+  mute.style.left = '62px';
+  mute.setAttribute('aria-pressed', String(muted));
+  function sound() {
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    if (!audio) audio = new AC();
+    if (!audio) {
+      audio = new AC(); osc = audio.createOscillator(); gain = audio.createGain();
+      gain.gain.value = 0; osc.connect(gain); gain.connect(audio.destination); osc.start();
+    }
     if (audio.state === 'suspended') audio.resume();
   }
-  ['pointerdown', 'touchend', 'click', 'keydown'].forEach(function (t) { addEventListener(t, unlock, true); });
-
-  function popSound(size) {
-    if (muted) return;
-    unlock();
+  function tone() {
     if (!audio) return;
-    var t = audio.currentTime, pitch = rand(.9, 1.15) * (90 / size + .4);
-    var osc = audio.createOscillator(), tone = audio.createGain();
-    osc.frequency.setValueAtTime(260 * pitch, t);
-    osc.frequency.exponentialRampToValueAtTime(720 * pitch, t + .07);
-    tone.gain.setValueAtTime(.0001, t);
-    tone.gain.exponentialRampToValueAtTime(.22, t + .008);
-    tone.gain.exponentialRampToValueAtTime(.0001, t + .12);
-    osc.connect(tone); tone.connect(audio.destination);
-    osc.start(t); osc.stop(t + .13);
-
-    var buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * .09), audio.sampleRate), data = buffer.getChannelData(0);
-    for (var i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 3);
-    var noise = audio.createBufferSource(), filter = audio.createBiquadFilter(), level = audio.createGain();
-    noise.buffer = buffer;
-    filter.type = 'bandpass'; filter.frequency.value = 3200 * pitch; filter.Q.value = .8;
-    level.gain.value = .16;
-    noise.connect(filter); filter.connect(level); level.connect(audio.destination);
-    noise.start(t);
+    var on = !muted && (phase === 'in' || phase === 'out') && !document.hidden;
+    gain.gain.setTargetAtTime(on ? .06 : 0, audio.currentTime, .15);
+    osc.frequency.setTargetAtTime(130 + 130 * size, audio.currentTime, .1);
   }
-
-  function burst(s) {
-    var i = stars.indexOf(s);
-    if (i < 0) return;
-    stars.splice(i, 1);
-    popSound(s.size);
-    var cx = s.x + s.size / 2, cy = s.y + s.size / 2;
-    s.el.remove();
-    var ring = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    ring.setAttribute('class', 'echo');
-    ring.setAttribute('viewBox', '-100 -100 200 200');
-    ring.innerHTML = '<path d="' + D + '" transform="translate(-100 -100)"/>';
-    ring.style.cssText = 'left:' + s.x + 'px;top:' + s.y + 'px;width:' + s.size + 'px;height:' + s.size + 'px';
-    var bits = [ring];
-    for (var n = 0; n < 6; n++) {
-      var dot = document.createElement('i'), a = Math.PI * n / 3;
-      dot.className = 'spark';
-      dot.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;--x:' + Math.cos(a) * s.size * .8 + 'px;--y:' + Math.sin(a) * s.size * .8 + 'px';
-      bits.push(dot);
-    }
-    bits.forEach(function (b) { document.body.appendChild(b); });
-    setTimeout(function () { bits.forEach(function (b) { b.remove(); }); add(calm); }, 750);
-  }
-
-  function frame(now) {
-    var dt = Math.min((now - last) / 1000, .05) || 0;
-    last = now;
-    if (!calm) stars.forEach(function (s) {
-      s.y -= s.speed * dt;
-      if (s.y < -s.size) { s.y = innerHeight + 10; s.x = rand(8, Math.max(9, innerWidth - s.size - 8)); }
-      place(s);
-    });
-    requestAnimationFrame(frame);
-  }
-
-  // 30-second break: red to green, then a gentle reminder. Play is never blocked.
-  var bar = document.querySelector('.bar'), fill = bar.firstChild, done = document.querySelector('.done'), remind = document.querySelector('.remind');
-  var elapsed = 0, previous = Date.now(), finished = false, remindAt = null;
-  function progress() {
-    var now = Date.now();
-    if (!document.hidden) elapsed += Math.min(now - previous, 500) / 1000;
-    previous = now;
-    var k = Math.min(elapsed / 30, 1);
-    fill.style.width = k * 100 + '%';
-    bar.style.setProperty('--c', 'hsl(' + Math.round(k * 130) + ', 100%, 58%)');
-    bar.setAttribute('aria-valuenow', Math.floor(k * 30));
-    if (k === 1 && !finished) {
-      finished = true;
-      done.hidden = remind.hidden = false;
-      setTimeout(function () { done.hidden = true; }, 3500);
-    }
-    if (remindAt !== null && elapsed >= remindAt) { remindAt = null; remind.hidden = false; }
-  }
-  setInterval(progress, 100);
-  // Closing the reminder brings it back after one minute.
-  remind.querySelector('.close').addEventListener('click', function () {
-    remind.hidden = true;
-    remindAt = elapsed + 60;
-  });
-
-  // Mute button sits right after the back button.
-  var mute = document.querySelector('.mute'), back = document.querySelector('.back');
-  function placeMute() { mute.style.left = back.offsetLeft + back.offsetWidth + 10 + 'px'; }
-  placeMute();
-  addEventListener('resize', placeMute);
-  addEventListener('load', placeMute);
-  var muted = false;
-  try { muted = localStorage.getItem('stars-muted') === '1'; } catch (e) {}
-  mute.setAttribute('aria-pressed', String(muted));
   mute.addEventListener('click', function () {
     muted = !muted;
     mute.setAttribute('aria-pressed', String(muted));
     try { localStorage.setItem('stars-muted', muted ? '1' : '0'); } catch (e) {}
+    tone();
   });
 
-  var count = innerWidth < 700 ? 7 : 12;
-  for (var i = 0; i < count; i++) add(true);
-  addEventListener('resize', function () {
-    stars.forEach(function (s) { s.x = Math.min(s.x, Math.max(8, innerWidth - s.size - 8)); place(s); });
+  function say(a, b) { if (title.textContent !== a) { title.textContent = a; note.textContent = b; } }
+  function press() {
+    if (phase === 'in' || !remind.hidden) return;
+    sound(); phase = 'in'; time = 0; from = size;
+    say('Breathe in', 'Keep holding');
+  }
+  function release() {
+    if (phase !== 'in') return;
+    phase = 'out'; time = 0; from = size;
+    say('Breathe out', 'Slowly and gently');
+  }
+  pad.addEventListener('pointerdown', function (e) { if (e.button) return; pad.setPointerCapture(e.pointerId); press(); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { pad.addEventListener(t, release); });
+  pad.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  pad.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } });
+  pad.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') release(); });
+  addEventListener('blur', release);
+
+  function meter() {
+    var k = total / ((IN + OUT) * 3); if (k > .998) k = 1;
+    fill.style.width = k * 100 + '%';
+    bar.style.setProperty('--c', 'hsl(' + Math.round(k * 140) + ', 80%, 60%)');
+    bar.setAttribute('aria-valuenow', Math.round(k * 100));
+    var reached = Math.floor(k * 4 + .001);
+    if (reached !== stage) {
+      stage = reached; face.textContent = faces[stage];
+      face.classList.remove('pop'); void face.offsetWidth; face.classList.add('pop');
+    }
+    if (k === 1 && !finished) { finished = true; phase = 'idle'; remind.hidden = false; say('Well done', 'Three calm breaths'); }
+  }
+  function ease(x) { return (1 - Math.cos(Math.PI * x)) / 2; }
+  function frame(now) {
+    var dt = Math.min((now - last) / 1000, .05) || 0;
+    last = now;
+    if (phase !== 'idle') {
+      var length = phase === 'in' ? IN : OUT, step = Math.min(dt, length - time);
+      time += step;
+      if (!finished) total += step;
+      size = from + ((phase === 'in' ? 1 : SMALL) - from) * ease(Math.min(time / length, 1));
+      orb.style.transform = 'scale(' + size + ')';
+      if (time >= length - .001) {
+        if (phase === 'in') say('Now let go', 'Breathe out');
+        else { phase = 'idle'; say('Press and hold', 'Take the next breath when ready'); }
+      }
+      meter();
+    }
+    tone();
+    requestAnimationFrame(frame);
+  }
+  function hide() { remind.hidden = true; }
+  $('.remind .close').addEventListener('click', hide);
+  $('.remind .again').addEventListener('click', function () {
+    hide(); total = 0; finished = false; phase = 'idle'; size = SMALL; orb.style.transform = 'scale(' + SMALL + ')';
+    meter(); say('Press and hold', 'Touch the orb to start breathing in');
   });
   requestAnimationFrame(frame);
 })();

@@ -611,7 +611,7 @@ footer a:hover { color: var(--fg); }
       <figure class="poster p1"><div class="frame"><img src="Images/poster6.png" alt="Poster design 1" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster p2"><div class="frame"><img src="Images/poster8.jpg" alt="Poster design 2" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster p3"><div class="frame"><img src="Images/poster9.jpg" alt="Poster design 3" loading="lazy" onerror="this.remove()"></div></figure>
-      <figure class="poster p4"><div class="frame"><img src="Images/Poster3.jpg" alt="Poster design 4" loading="lazy" onerror="this.remove()"></div></figure>
+      <figure class="poster p4"><div class="frame"><img src="Images/poster10.png" alt="Poster design 4" loading="lazy" onerror="this.remove()"></div></figure>
     </div>
     <div class="more-wrap">
       <button type="button" class="btn ghost more-btn" data-open="posters" aria-haspopup="dialog">
@@ -763,6 +763,7 @@ footer a:hover { color: var(--fg); }
       <figure class="poster"><div class="frame"><img src="Images/Poster1.jpg" alt="Poster design 6" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster"><div class="frame"><img src="Images/Poster2.jpg" alt="Poster design 7" loading="lazy" onerror="this.remove()"></div></figure>
       <figure class="poster"><div class="frame"><img src="Images/Poster4.jpg" alt="Poster design 8" loading="lazy" onerror="this.remove()"></div></figure>
+      <figure class="poster"><div class="frame"><img src="Images/Poster3.jpg" alt="Poster design 8" loading="lazy" onerror="this.remove()"></div></figure>
     </div>
     <div class="cs-next">
       <span class="mono">End of posters</span>
@@ -1381,10 +1382,20 @@ footer a:hover { color: var(--fg); }
 .theme-picker { position: relative; flex: none; display: flex; }
 .theme-btn { width: 36px; height: 36px; border-radius: 11px; background: var(--pick, #fff700); border: 2px solid var(--fg); transition: transform .25s; }
 .theme-btn:hover { transform: scale(1.08); }
-.theme-panel { position: absolute; top: calc(100% + 12px); right: 0; display: grid; grid-template-columns: repeat(4, 36px); gap: 10px; padding: 14px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 12px 32px #0006; }
-.theme-panel button, .theme-any { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); }
-.theme-any { grid-column: 1 / -1; width: auto; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 0.8125rem; color: var(--fg); }
-.theme-any input { width: 28px; height: 28px; padding: 0; border: 0; background: none; }
+.theme-panel { position: absolute; top: calc(100% + 12px); right: 0; width: 264px; max-height: calc(100vh - 90px); overflow-y: auto; padding: 12px 12px 0; border-radius: 24px; background: #fff; box-shadow: 0 24px 48px #0005; color-scheme: light; }
+.theme-panel[hidden] { display: none; }
+.theme-panel button { padding: 0; border: 0; background: none; cursor: pointer; }
+.cp-area, .cp-bar { position: relative; touch-action: none; cursor: pointer; }
+.cp-area { height: 224px; border-radius: 16px; }
+.cp-value { position: absolute; left: 0; right: 0; bottom: 24px; text-align: center; font-size: 11px; font-weight: 700; color: #fffb; text-shadow: 0 1px 3px #0009; pointer-events: none; user-select: text; }
+.cp-bar { height: 28px; margin-top: 14px; border-radius: 999px; }
+.cp-knob { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 3px solid #fffc; box-shadow: 0 1px 4px #0006; pointer-events: none; }
+.cp-bar .cp-knob { top: 50%; }
+.cp-swatches { display: flex; justify-content: space-between; padding: 16px 0; }
+.theme-panel .cp-swatches button { width: 27px; height: 27px; border-radius: 50%; box-shadow: inset 0 0 0 2px #0000001a; }
+.cp-foot { display: flex; align-items: center; justify-content: center; margin-inline: -12px; padding: 14px 16px; border-top: 1px solid #eee; color: #bbb; }
+.theme-panel .cp-foot button { color: #bbb; font-size: 12px; font-weight: 700; }
+.theme-panel .cp-foot button[aria-pressed="true"] { color: #777; }
 </style>
 <script>
 (function () {
@@ -1392,41 +1403,117 @@ footer a:hover { color: var(--fg); }
   var box = document.createElement('div');
   box.className = 'theme-picker';
   box.innerHTML = '<button type="button" class="theme-btn" aria-label="Choose site colour" aria-expanded="false"></button>' +
-    '<div class="theme-panel" hidden><label class="theme-any">Any colour <input type="color" value="#fff700"></label></div>';
+    '<div class="theme-panel" hidden>' +
+      '<div class="cp-area" tabindex="0" role="slider" aria-label="Saturation and brightness"><span class="cp-value"></span><i class="cp-knob"></i></div>' +
+      '<div class="cp-bar cp-hue" tabindex="0" role="slider" aria-label="Hue" aria-valuemin="0" aria-valuemax="359"><i class="cp-knob"></i></div>' +
+      '<div class="cp-bar cp-alpha" tabindex="0" role="slider" aria-label="Opacity"><i class="cp-knob"></i></div>' +
+      '<div class="cp-swatches"></div>' +
+      '<div class="cp-foot">' +
+        '<div class="cp-formats"><button type="button">RGBA</button> / <button type="button">HEX</button> / <button type="button">HSLA</button></div>' +
+      '</div>' +
+    '</div>';
   nav.appendChild(box);
-  var btn = box.firstChild, panel = box.lastChild, any = panel.querySelector('input');
+  function $(s) { return box.querySelector(s); }
+  var btn = box.firstChild, panel = box.lastChild, area = $('.cp-area'), hue = $('.cp-hue'), alpha = $('.cp-alpha');
+  var h = 58, s = 1, v = 1, a = 1, format = 'RGBA';
 
+  function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+  function write(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+  function clamp(n, lo, hi) { return Math.min(hi, Math.max(lo, n)); }
+  function toRgb(h, s, v) {
+    return [5, 3, 1].map(function (n) {
+      var k = (n + h / 60) % 6;
+      return Math.round(255 * (v - v * s * Math.max(0, Math.min(k, 4 - k, 1))));
+    });
+  }
+  function toHex(c) { return '#' + c.map(function (n) { return (256 + n).toString(16).slice(1); }).join(''); }
+  function setHex(hex) {
+    var c = [1, 3, 5].map(function (i) { return parseInt(hex.slice(i, i + 2), 16) / 255; });
+    var max = Math.max.apply(null, c), d = max - Math.min.apply(null, c);
+    if (d) h = 60 * (max === c[0] ? ((c[1] - c[2]) / d + 6) % 6 : max === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4);
+    s = max ? d / max : 0; v = max;
+  }
   // Relative luminance decides the theme: bright accent = dark theme, dark accent = light theme.
-  function luminance(hex) {
-    var c = [1, 3, 5].map(function (i) {
-      var v = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  function luminance(rgb) {
+    var c = rgb.map(function (n) {
+      var x = n / 255;
+      return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
     });
     return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   }
-  function apply(hex) {
-    var bright = luminance(hex) > 0.179;
-    root.style.setProperty('--pick', hex);
-    root.style.setProperty('--on-pick', bright ? '#000000' : '#ffffff');
-    root.classList.toggle('light', !bright);
-    any.value = hex;
-    try { localStorage.setItem('portfolio-colour', hex); } catch (e) {}
+  function label(rgb) {
+    if (format === 'HEX') return toHex(rgb).toUpperCase() + (a < 1 ? ' · ' + Math.round(a * 100) + '%' : '');
+    var al = Math.round(a * 100) / 100;
+    if (format === 'RGBA') return 'RGBA (' + rgb.join(', ') + ', ' + al + ')';
+    var l = v * (1 - s / 2), sl = l && l < 1 ? (v - l) / Math.min(l, 1 - l) : 0;
+    return 'HSLA (' + Math.round(h) + ', ' + Math.round(sl * 100) + '%, ' + Math.round(l * 100) + '%, ' + al + ')';
   }
-  function open(state) { panel.hidden = !state; btn.setAttribute('aria-expanded', String(state)); }
+  function draw() {
+    var rgb = toRgb(h, s, v), hex = toHex(rgb), list = rgb.join(',');
+    area.style.background = 'linear-gradient(transparent, #000), linear-gradient(90deg, #fff, ' + toHex(toRgb(h, 1, 1)) + ')';
+    hue.style.background = 'linear-gradient(90deg, #f00 8%, #ff0 22%, #0f0 36%, #0ff 50%, #00f 64%, #f0f 78%, #f00 92%)';
+    hue.firstChild.style.background = toHex(toRgb(h, 1, 1));
+    alpha.style.background = 'linear-gradient(90deg, rgba(' + list + ',.25), rgb(' + list + ')), repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 10px 10px';
+    var k = area.lastChild.style;
+    k.left = clamp(s * 100, 5, 95) + '%'; k.top = clamp((1 - v) * 100, 5, 95) + '%';
+    hue.firstChild.style.left = (8 + h / 360 * 84) + '%';
+    alpha.firstChild.style.left = (8 + (a - .2) / .8 * 84) + '%';
+    area.setAttribute('aria-valuetext', hex); hue.setAttribute('aria-valuenow', Math.round(h)); alpha.setAttribute('aria-valuenow', Math.round(a * 100));
+    $('.cp-value').textContent = label(rgb);
+    [].forEach.call(box.querySelectorAll('.cp-formats button'), function (b) { b.setAttribute('aria-pressed', String(b.textContent === format)); });
+  }
+  // Opacity is blended with the page background, so text contrast stays correct.
+  function apply() {
+    var rgb = toRgb(h, s, v), bright = luminance(rgb) > 0.179, base = bright ? 0 : 255;
+    var mix = rgb.map(function (n) { return Math.round(n * a + base * (1 - a)); });
+    root.style.setProperty('--pick', toHex(mix));
+    root.style.setProperty('--on-pick', luminance(mix) > 0.179 ? '#000000' : '#ffffff');
+    root.classList.toggle('light', !bright);
+    write('portfolio-colour', toHex(rgb)); write('portfolio-alpha', a);
+    draw();
+  }
 
-  ['#fff700', '#b6ff3c', '#00e5ff', '#ff7ac6', '#4b2bd6', '#0b3d91', '#8a1538', '#0f5132'].forEach(function (hex) {
-    var b = document.createElement('button');
-    b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', 'Colour ' + hex);
-    b.addEventListener('click', function () { apply(hex); open(false); });
-    panel.insertBefore(b, panel.querySelector('.theme-any'));
+  function control(el, move, step) {
+    function point(e) {
+      var r = el.getBoundingClientRect();
+      move(clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1));
+      apply();
+    }
+    el.addEventListener('pointerdown', function (e) { el.setPointerCapture(e.pointerId); point(e); });
+    el.addEventListener('pointermove', function (e) { if (el.hasPointerCapture(e.pointerId)) point(e); });
+    el.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!d) return;
+      e.preventDefault(); step(d[0] * .02, d[1] * .02); apply();
+    });
+  }
+  control(area, function (x, y) { s = x; v = 1 - y; }, function (x, y) { s = clamp(s + x, 0, 1); v = clamp(v - y, 0, 1); });
+  // Greys and near-blacks have no visible hue, so bring the colour back before changing it.
+  function setHue(value) { h = clamp(value, 0, 359); if (s < .1) s = 1; if (v < .2) v = 1; }
+  control(hue, function (x) { setHue((x - .08) / .84 * 360); }, function (x, y) { setHue(h + (x - y) * 180); });
+  control(alpha, function (x) { a = .2 + .8 * clamp((x - .08) / .84, 0, 1); }, function (x, y) { a = clamp(a + x - y, .2, 1); });
+
+  var presets = ['#3ec483', '#3498db', '#b18ae0', '#f26d6d', '#fdcb5c', '#475069'], row = $('.cp-swatches');
+  presets.forEach(function (hex, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.style.background = hex; b.setAttribute('aria-label', 'Colour ' + hex);
+      b.addEventListener('click', function () { setHex(hex); a = 1; apply(); });
+      row.appendChild(b);
   });
-  any.addEventListener('input', function () { apply(any.value); });
+  [].forEach.call(box.querySelectorAll('.cp-formats button'), function (b) {
+    b.addEventListener('click', function () { format = b.textContent; draw(); });
+  });
+  function open(state) { panel.hidden = !state; btn.setAttribute('aria-expanded', String(state)); }
   btn.addEventListener('click', function () { open(panel.hidden); });
-  document.addEventListener('click', function (e) { if (!box.contains(e.target)) open(false); });
+  document.addEventListener('click', function (e) { if (!e.composedPath().includes(box)) open(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
 
-  var saved; try { saved = localStorage.getItem('portfolio-colour'); } catch (e) {}
-  if (/^#[0-9a-f]{6}$/i.test(saved)) apply(saved);
+  var hex = /^#[0-9a-f]{6}$/i;
+  if (hex.test(read('portfolio-colour'))) {
+    setHex(read('portfolio-colour'));
+    a = clamp(parseFloat(read('portfolio-alpha')) || 1, .2, 1);
+    apply();
+  } else { setHex('#fff700'); draw(); }
 })();
 </script>
 </body>
